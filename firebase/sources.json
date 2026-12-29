@@ -93,7 +93,8 @@
     "url": "https://huyenchip.com/feed.xml",
     "maxAgeHours": 336,
     "category": "learn",
-    "enabled": true
+    "enabled": false,
+    "disabledReason": "2026-11: Ocak 2025'ten beri yazı yok"
   },
   "lilian-weng": {
     "name": "Lilian Weng",
@@ -213,8 +214,9 @@
     "name": "OpenAI Research",
     "url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_openai_research.xml",
     "category": "lab",
-    "enabled": true,
-    "maxAgeHours": 336
+    "enabled": false,
+    "maxAgeHours": 336,
+    "disabledReason": "2026-11: haberlerinin çoğu OpenAI ana feed'inin tekrarı"
   },
   "mistral": {
     "name": "Mistral AI",
@@ -224,8 +226,8 @@
     "maxAgeHours": 336
   },
   "cursor-blog": {
-    "name": "Cursor Blog",
-    "url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_cursor.xml",
+    "name": "Cursor Changelog",
+    "url": "https://cursor.com/changelog/rss.xml",
     "category": "dev",
     "enabled": true,
     "maxAgeHours": 336
@@ -255,8 +257,9 @@
     "name": "The Gradient",
     "url": "https://thegradient.pub/rss/",
     "category": "learn",
-    "enabled": true,
-    "maxAgeHours": 336
+    "enabled": false,
+    "maxAgeHours": 336,
+    "disabledReason": "2026-11: Şubat 2026'dan beri yazı yok"
   },
   "karpathy": {
     "name": "Andrej Karpathy",
@@ -948,9 +951,10 @@
     "name": "Crunchy Data Blog",
     "url": "https://www.crunchydata.com/blog/rss.xml",
     "category": "sql",
-    "enabled": true,
+    "enabled": false,
     "maxAgeHours": 336,
-    "maxPerRun": 3
+    "maxPerRun": 3,
+    "disabledReason": "2026-12: Eylül 2026'dan beri yazı yok (Snowflake'e geçti)"
   },
   "percona-blog": {
     "name": "Percona Blog",
@@ -972,9 +976,10 @@
     "name": "r/PostgreSQL",
     "url": "https://www.reddit.com/r/PostgreSQL/top/.rss?t=week",
     "category": "sql",
-    "enabled": true,
+    "enabled": false,
     "maxAgeHours": 168,
-    "maxPerRun": 4
+    "maxPerRun": 4,
+    "disabledReason": "2026-12: Reddit Actions IP'lerine 404/429"
   },
   "medium-sql": {
     "name": "Medium · SQL",
@@ -1109,9 +1114,10 @@
     "name": "r/businessanalysis",
     "url": "https://www.reddit.com/r/businessanalysis/top/.rss?t=week",
     "category": "analyst",
-    "enabled": true,
+    "enabled": false,
     "maxAgeHours": 168,
-    "maxPerRun": 3
+    "maxPerRun": 3,
+    "disabledReason": "2026-12: Reddit Actions IP'lerine 404"
   },
   "google-testing": {
     "name": "Google Testing Blog",
@@ -1231,9 +1237,10 @@
     "name": "r/QualityAssurance",
     "url": "https://www.reddit.com/r/QualityAssurance/top/.rss?t=week",
     "category": "qa",
-    "enabled": true,
+    "enabled": false,
     "maxAgeHours": 168,
-    "maxPerRun": 3
+    "maxPerRun": 3,
+    "disabledReason": "2026-12: Reddit Actions IP'lerine 429; Kasım'dan beri hiç haber gelmedi"
   },
   "medium-software-testing": {
     "name": "Medium · Software Testing",
@@ -1308,9 +1315,10 @@
     "name": "Toplum ve Teknoloji (Küme Vakfı)",
     "url": "https://kumevakfi.substack.com/feed",
     "category": "insight",
-    "enabled": true,
+    "enabled": false,
     "maxAgeHours": 336,
-    "maxPerRun": 2
+    "maxPerRun": 2,
+    "disabledReason": "2026-12: hiç haber eklemedi, Actions IP'lerine 403"
   },
   "yapay-zeka-postasi": {
     "name": "Yapay Zeka Postası",
