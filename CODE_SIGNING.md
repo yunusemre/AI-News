@@ -23,6 +23,7 @@ by the user or the person installing or operating it.
 The app connects only to the following services to provide its features:
 
 - **Firebase Realtime Database** (`news-2afea-default-rtdb.firebaseio.com`) – reads the news list (read-only, no user data is sent).
+  - **Anonymous usage count (opt-in):** only if you agree when asked (or enable it in Settings), the app writes once a day a random install ID, the app version and the operating system name. No name, e-mail, IP-based profile, reading history or other personal data is sent. You can turn it off at any time in Settings.
 - **Article websites** – when you open an article, its page is loaded to show it in reading mode.
 - **Google Translate** (`translate.googleapis.com`) – article text is sent for translation only when Turkish is selected.
 - **dictionaryapi.dev** – the selected word is sent when you use the dictionary.

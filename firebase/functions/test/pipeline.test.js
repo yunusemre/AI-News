@@ -382,5 +382,26 @@ const ATOM = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><ti
     assert.strictEqual(Object.keys((await run({ useDefaultExclude: false })).articles).length, 1);
   });
 
+  await test("kullanım özeti: günlük/haftalık/aylık tekil kurulum, sürüm ve OS dağılımı", async () => {
+    const { summarizeUsage, oldUsageDays } = require("../lib/usage");
+    const now = Date.UTC(2026, 11, 29, 12);
+    const usage = {
+      "2026-08-01": { old1: { v: "1.0.0", os: "darwin" } },
+      "2026-12-01": { a: { v: "1.3.0", os: "darwin" }, b: { v: "1.3.0", os: "win32" } },
+      "2026-12-28": { a: { v: "1.4.0", os: "darwin" }, c: { v: "1.4.0", os: "win32" } },
+      "2026-12-29": { a: { v: "1.4.0", os: "darwin" } },
+    };
+    const u = summarizeUsage(usage, now);
+    assert.strictEqual(u.dau, 1);
+    assert.strictEqual(u.dauYesterday, 2);
+    assert.strictEqual(u.wau, 2);
+    assert.strictEqual(u.mau, 3);
+    assert.strictEqual(u.total, 4);
+    assert.deepStrictEqual(u.versions, { "1.4.0": 2, "1.3.0": 1 });
+    assert.deepStrictEqual(u.os, { darwin: 1, win32: 2 });
+    assert.deepStrictEqual(oldUsageDays(usage, now), ["2026-08-01"]);
+    assert.strictEqual(summarizeUsage(null, now).mau, 0);
+  });
+
   console.log(`\n${passed} test geçti${process.exitCode ? ", bazıları BAŞARISIZ" : ""}`);
 })();

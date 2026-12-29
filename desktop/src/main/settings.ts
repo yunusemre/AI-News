@@ -11,6 +11,8 @@ interface Stored extends Settings {
   lastBriefing?: string;       // son brifingin günü (YYYY-MM-DD)
   lastBriefingAt?: number;     // unix saniye
   windowBounds?: { x?: number; y?: number; width: number; height: number };
+  installId?: string;          // anonim kurulum kimliği (rastgele, kişiyle ilişkisi yok)
+  lastUsagePing?: string;      // son anonim sayım günü (YYYY-MM-DD, UTC)
 }
 
 const DEFAULTS: Stored = {
@@ -27,6 +29,7 @@ const DEFAULTS: Stored = {
   onboarded: false,
   briefing: true,
   briefingTime: "08:30",
+  usageStats: null,
 };
 
 const file = () => path.join(app.getPath("userData"), "settings.json");
@@ -57,5 +60,6 @@ export function publicSettings(): Settings {
   return { notifications: s.notifications, openAtLogin: s.openAtLogin, localDigestsDir: s.localDigestsDir, contentLang: s.contentLang === "orig" ? "orig" : "tr", autoUpdate: s.autoUpdate !== false,
     watchWords: Array.isArray(s.watchWords) ? s.watchWords : [], notifyWatchedOnly: !!s.notifyWatchedOnly,
     hiddenCategories: Array.isArray(s.hiddenCategories) ? s.hiddenCategories : [], onboarded: !!s.onboarded,
-    briefing: s.briefing !== false, briefingTime: /^\d{2}:\d{2}$/.test(s.briefingTime || "") ? s.briefingTime : "08:30" };
+    briefing: s.briefing !== false, briefingTime: /^\d{2}:\d{2}$/.test(s.briefingTime || "") ? s.briefingTime : "08:30",
+    usageStats: typeof s.usageStats === "boolean" ? s.usageStats : null };
 }

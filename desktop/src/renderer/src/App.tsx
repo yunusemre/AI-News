@@ -3,6 +3,7 @@ import type { Article } from "@shared/types";
 import { setCategories } from "./lib/format";
 import { getLang } from "./lib/lang";
 import UpdateBanner from "./components/UpdateBanner";
+import UsageConsent from "./components/UsageConsent";
 import { usePayload } from "./hooks/usePayload";
 import { useReadState } from "./hooks/useReadState";
 import { useLibrary } from "./hooks/useLibrary";
@@ -132,6 +133,7 @@ export default function App() {
       />
       <main>
         <UpdateBanner />
+        <UsageConsent />
         {view.kind === "news" && (
           <NewsView ref={contentRef} cat={view.cat} articles={view.cat === "foryou" ? fy.list : isLibraryView(view.cat) ? libArticles(view.cat) : payload.articles} forYou={view.cat === "foryou" ? fy : undefined} read={read} markRead={markRead} onOpen={openReader} lib={lib} categories={visibleCats} />
         )}

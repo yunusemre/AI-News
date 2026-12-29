@@ -102,6 +102,11 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
           <div><b>Güncellemeleri otomatik kur</b><small>Yeni sürüm arka planda indirilir; uygulamadan çıkınca ya da pencere kapalıyken kendiliğinden kurulur.</small></div>
         </label>
 
+        <label className="row">
+          <input type="checkbox" checked={!!s.usageStats} onChange={(e) => update({ usageStats: e.target.checked })} />
+          <div><b>Anonim kullanım sayısı gönder</b><small>Günde bir kez yalnızca rastgele bir kurulum kimliği, uygulama sürümü ve işletim sistemi gönderilir. Kaç kişinin kullandığını görmemize yarar; kim olduğun ya da ne okuduğun gönderilmez.</small></div>
+        </label>
+
         <div className="modal-foot"><button className="btn primary" onClick={onClose}>Tamam</button></div>
       </div>
     </div>

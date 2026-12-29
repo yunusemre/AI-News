@@ -13,6 +13,7 @@ import { GITHUB_REPO } from "./config";
 import * as library from "./library";
 import * as words from "./words";
 import * as briefing from "./briefing";
+import * as usage from "./usage";
 import { normalizeWatch } from "@shared/watch";
 
 let win: BrowserWindow | null = null;
@@ -105,12 +106,14 @@ ipcMain.handle("settings:set", (_e, patch: Partial<Settings>) => {
   if (typeof patch.onboarded === "boolean") clean.onboarded = patch.onboarded;
   if (typeof patch.briefing === "boolean") clean.briefing = patch.briefing;
   if (typeof patch.briefingTime === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(patch.briefingTime)) clean.briefingTime = patch.briefingTime;
+  if (typeof patch.usageStats === "boolean") clean.usageStats = patch.usageStats;
   if (typeof patch.openAtLogin === "boolean") {
     clean.openAtLogin = patch.openAtLogin;
     if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: patch.openAtLogin, args: ["--hidden"] });
   }
   settings.save(clean);
   if ("localDigestsDir" in clean) hub.rescanLocal();
+  if (clean.usageStats) void usage.ping();
   return settings.publicSettings();
 });
 // Paylaş menüsü: macOS paylaşım sayfası (Mail, Mesajlar, AirDrop, Notlar…) + kopyalama seçenekleri
@@ -221,6 +224,7 @@ app.whenReady().then(() => {
   buildMenu();
   createWindow();
   hub.start();
+  usage.start();
   updater.start();
   briefing.start(hub, () => { showWindow(); send({ type: "open-foryou" }); });
   ipcMain.handle("briefing:test", () => briefing.show(true));

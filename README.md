@@ -197,7 +197,7 @@ Güncellemek için yeni zip'i aynı klasöre çıkarıp eklentiler sayfasında �
 
 ## Gizlilik
 
-Hesap yok, takip yok. Favorilerin, notların, etiketlerin, kelime listen ve ayarların **yalnızca kendi bilgisayarında** saklanır. Uygulama haber listesini okur, açtığın makaleyi yükler; çeviri ve sözlük için yalnızca ilgili metni gönderir. Ayrıntılar: [CODE_SIGNING.md](CODE_SIGNING.md#privacy-policy).
+Hesap yok, takip yok. Favorilerin, notların, etiketlerin, kelime listen ve ayarların **yalnızca kendi bilgisayarında** saklanır. İzin verirsen, kaç kişinin kullandığını görebilmemiz için günde bir kez yalnızca **rastgele bir kurulum kimliği, sürüm ve işletim sistemi** gönderilir (Ayarlar'dan kapatılabilir). Uygulama haber listesini okur, açtığın makaleyi yükler; çeviri ve sözlük için yalnızca ilgili metni gönderir. Ayrıntılar: [CODE_SIGNING.md](CODE_SIGNING.md#privacy-policy).
 
 ## Geliştiriciler için
 

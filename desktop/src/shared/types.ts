@@ -163,6 +163,7 @@ export interface Settings {
   onboarded: boolean;         // ilk açılıştaki ilgi alanı seçimi yapıldı mı
   briefing: boolean;          // sabah brifingi bildirimi
   briefingTime: string;       // "08:30"
+  usageStats: boolean | null; // anonim kullanım sayacı (null: henüz sorulmadı)
 }
 
 /** preload'ın window.api olarak açtığı arayüz */
