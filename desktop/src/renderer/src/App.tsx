@@ -13,7 +13,9 @@ import WordsView from "./components/WordsView";
 import WhatsNew from "./components/WhatsNew";
 import Onboarding from "./components/Onboarding";
 import StatsView from "./components/StatsView";
-import { forYou, recordRead, useHabits } from "./lib/habits";
+import { forYou, recordDislike, recordRead, useHabits } from "./lib/habits";
+import { settingsChanged } from "./hooks/useWatch";
+import { useToast } from "./components/Toast";
 import { matchWatch } from "@shared/watch";
 import { catLabel } from "./lib/format";
 import { useAppSettings } from "./hooks/useWatch";
@@ -31,11 +33,30 @@ export type View =
   | { kind: "stats" }
   | { kind: "reader"; url: string; article: Article | null };
 
+/** Ana süreçten gelen ve Toast gerektiren komutlar (ToastProvider içinde olmalı) */
+function CommandBridge({ byLink }: { byLink: Map<string, Article> }) {
+  const toast = useToast();
+  useEffect(() => window.api.onCommand((cmd) => {
+    if (cmd.type === "toast") toast(cmd.text);
+    if (cmd.type === "settings-changed") settingsChanged();
+    if (cmd.type === "less-like") {
+      const a = byLink.get(cmd.link);
+      if (a) { recordDislike(a); toast("Tamam, bu tür haberler “Senin için”de daha az görünecek"); }
+    }
+  }), [toast, byLink]);
+  return null;
+}
+
 export default function App() {
-  const payload = usePayload();
+  const rawPayload = usePayload();
   const { read, markRead } = useReadState();
   // İlgi alanı seçiminde kapatılan kategoriler kenar çubuğunda ve "Tümü"de görünmez
   const appSettings = useAppSettings();
+  // Gizlenen kaynaklar hiçbir listede görünmez (kütüphaneye kaydedilenler hariç)
+  const payload = useMemo(() => {
+    const muted = new Set(appSettings?.mutedSources || []);
+    return muted.size ? { ...rawPayload, articles: rawPayload.articles.filter((a) => !muted.has(a.sourceId)) } : rawPayload;
+  }, [rawPayload, appSettings]);
   const visibleCats = useMemo(() => {
     const hidden = new Set(appSettings?.hiddenCategories || []);
     return payload.categories.filter((c) => !hidden.has(c.id));
@@ -137,7 +158,8 @@ export default function App() {
         {view.kind === "news" && (
           <NewsView ref={contentRef} cat={view.cat} articles={view.cat === "foryou" ? fy.list : isLibraryView(view.cat) ? libArticles(view.cat) : payload.articles} forYou={view.cat === "foryou" ? fy : undefined} read={read} markRead={markRead} onOpen={openReader} lib={lib} categories={visibleCats} />
         )}
-        {view.kind === "stats" && <StatsView ref={contentRef} categories={payload.categories} />}
+        {view.kind === "stats" && <StatsView ref={contentRef} categories={payload.categories} trends={payload.meta.trends}
+          onTerm={(t) => { navigate({ kind: "news", cat: "all" }); setTimeout(() => window.dispatchEvent(new CustomEvent("aih:search", { detail: t })), 60); }} />}
         {view.kind === "words" && <WordsView ref={contentRef} words={words} onOpen={openReader} />}
         {view.kind === "reader" && (
           <Reader key={view.url} ref={contentRef} url={view.url} article={view.article} onBack={goBack} onOpen={openReader} lib={lib} allArticles={payload.articles} />
@@ -145,6 +167,7 @@ export default function App() {
       </main>
       {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
       <Onboarding categories={payload.categories} />
+      <CommandBridge byLink={byLink} />
       <WhatsNew />
     </ToastProvider>
   );

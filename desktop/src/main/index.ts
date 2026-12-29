@@ -15,6 +15,7 @@ import * as words from "./words";
 import * as briefing from "./briefing";
 import * as usage from "./usage";
 import { normalizeWatch } from "@shared/watch";
+import { blogDraft, linkedinDraft } from "@shared/share";
 
 let win: BrowserWindow | null = null;
 let quitting = false;
@@ -107,6 +108,7 @@ ipcMain.handle("settings:set", (_e, patch: Partial<Settings>) => {
   if (typeof patch.briefing === "boolean") clean.briefing = patch.briefing;
   if (typeof patch.briefingTime === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(patch.briefingTime)) clean.briefingTime = patch.briefingTime;
   if (typeof patch.usageStats === "boolean") clean.usageStats = patch.usageStats;
+  if (Array.isArray(patch.mutedSources)) clean.mutedSources = [...new Set(patch.mutedSources.map(String).filter((x) => /^[\w.-]{1,60}$/.test(x)))].slice(0, 200);
   if (typeof patch.openAtLogin === "boolean") {
     clean.openAtLogin = patch.openAtLogin;
     if (app.isPackaged) app.setLoginItemSettings({ openAtLogin: patch.openAtLogin, args: ["--hidden"] });
@@ -127,6 +129,23 @@ ipcMain.on("share:menu", (e, p: SharePayload) => {
     { label: "Başlık ve bağlantıyı kopyala", click: () => clipboard.writeText(`${title}\n${p.url}`) },
     { label: "Özetle kopyala (Slack / Teams)", click: () => clipboard.writeText(md) },
     { label: "Markdown bağlantısı kopyala", click: () => clipboard.writeText(`[${title.replace(/[[\]]/g, "")}](${p.url})`) },
+    { type: "separator" },
+    { label: "LinkedIn gönderisi hazırla", click: () => {
+      clipboard.writeText(linkedinDraft(p));
+      shell.openExternal(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(p.url)}`);
+      send({ type: "toast", text: "LinkedIn gönderisi panoya kopyalandı — açılan pencereye yapıştır (⌘V)" });
+    } },
+    { label: "Blog taslağı kopyala (Markdown)", click: () => { clipboard.writeText(blogDraft(p)); send({ type: "toast", text: "Blog taslağı panoya kopyalandı" }); } },
+    ...(p.sourceId || p.link ? [{ type: "separator" as const },
+      ...(p.sourceId ? [{ label: `“${String(p.source || p.sourceId)}” kaynağını gizle`, click: () => {
+        const s = settings.load();
+        const muted = [...new Set([...(s.mutedSources || []), String(p.sourceId)])].slice(0, 200);
+        settings.save({ mutedSources: muted });
+        send({ type: "settings-changed" });
+        send({ type: "toast", text: `${p.source || p.sourceId} gizlendi — Ayarlar'dan geri açabilirsin` });
+      } }] : []),
+      ...(p.link ? [{ label: "Bu tür haberlerden daha az göster", click: () => send({ type: "less-like", link: String(p.link) }) }] : []),
+    ] : []),
     { type: "separator" },
     { label: "E-postayla gönder", click: () => shell.openExternal(`mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(`${p.desc ? p.desc + "\n\n" : ""}${p.url}`)}`) },
     { label: "Tarayıcıda aç", click: () => shell.openExternal(p.url) },

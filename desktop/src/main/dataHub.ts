@@ -110,14 +110,15 @@ export class DataHub extends EventEmitter {
     try {
       const updated = Number(await getJson("meta/updated.json")) || 0;
       if (force || !this.articles.length || updated !== this.updated) {
-        const [arts, cats, lastRun] = await Promise.all([
+        const [arts, cats, lastRun, trends] = await Promise.all([
           getJson<RawMap<Partial<Article>>>(`articles.json?orderBy=%22ts%22&limitToLast=${MAX_ARTICLES}`),
           getJson<Parameters<typeof normalizeCategories>[0]>("categories.json"),
           getJson<Meta["lastRun"] | null>("meta/lastRun.json").catch(() => null),
+          getJson<Meta["trends"] | null>("meta/trends.json").catch(() => null),
         ]);
         this.articles = normalizeArticles(arts);
         this.categories = normalizeCategories(cats);
-        this.meta = { updated, ...(lastRun ? { lastRun } : {}) };
+        this.meta = { updated, ...(lastRun ? { lastRun } : {}), ...(trends?.items ? { trends } : {}) };
         this.updated = updated;
         this.ready = true;
         this.emit("articles", this.articles);

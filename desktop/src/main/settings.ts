@@ -30,6 +30,7 @@ const DEFAULTS: Stored = {
   briefing: true,
   briefingTime: "08:30",
   usageStats: null,
+  mutedSources: [],
 };
 
 const file = () => path.join(app.getPath("userData"), "settings.json");
@@ -61,5 +62,6 @@ export function publicSettings(): Settings {
     watchWords: Array.isArray(s.watchWords) ? s.watchWords : [], notifyWatchedOnly: !!s.notifyWatchedOnly,
     hiddenCategories: Array.isArray(s.hiddenCategories) ? s.hiddenCategories : [], onboarded: !!s.onboarded,
     briefing: s.briefing !== false, briefingTime: /^\d{2}:\d{2}$/.test(s.briefingTime || "") ? s.briefingTime : "08:30",
-    usageStats: typeof s.usageStats === "boolean" ? s.usageStats : null };
+    usageStats: typeof s.usageStats === "boolean" ? s.usageStats : null,
+    mutedSources: Array.isArray(s.mutedSources) ? s.mutedSources : [] };
 }

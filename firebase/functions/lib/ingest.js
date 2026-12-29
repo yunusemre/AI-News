@@ -1,5 +1,6 @@
 // Toplayıcı: RTDB okuma/yazma + pipeline. index.js ve scripts/run-local.js kullanır.
 const { runPipeline, DEFAULT_CONFIG } = require("./pipeline");
+const { computeTrends } = require("./trends");
 
 // ------------------------------------------------------------------ yardımcılar
 const BOT_UA = "Mozilla/5.0 (compatible; AIHaberleri/1.0; +https://news-2afea.web.app)";
@@ -104,6 +105,12 @@ async function ingestOnce({ db, translate, logger = console }) {
   oldS.forEach((c) => { cleanup[`seen/${c.key}`] = null; });
   oldB.forEach((c) => { cleanup[`bodies/${c.key}`] = null; });
   if (Object.keys(cleanup).length) await root.update(cleanup);
+
+  // Trend radarı: son 14 günün haberlerinden takip edilen terimlerin haftalık sayısı (uygulamanın istatistik ekranı)
+  try {
+    const last2w = await root.child("articles").orderByChild("ts").startAt(now - 14 * 86400).get();
+    await root.child("meta/trends").set(computeTrends(last2w.val() || {}, now));
+  } catch (e) { logger.warn(`trendler hesaplanamadı: ${e.message}`); }
 
   // Haftalık özet özelliği kaldırıldı: eski özet kayıtlarını temizle (yoksa işlem yapmaz)
   try { await root.child("digests").remove(); } catch { /* yoksay */ }

@@ -382,3 +382,22 @@
   .src-list li b { float: right; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
   .tile b.sm { font-size: 19px; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .also-chip { font-size: 11px; font-weight: 600; color: var(--muted); background: var(--hover); border-radius: 5px; padding: 0 6px; cursor: help; }
+
+  /* ---------- klavyeyle seçili kart / sesli okuma ---------- */
+  .card.sel { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .a-body .tts-on { background: var(--accent-soft); border-radius: 4px; box-shadow: 0 0 0 4px var(--accent-soft); transition: background .2s; }
+  .tts { display: inline-flex; align-items: center; gap: 4px; }
+  .tts select { font: inherit; font-size: 12px; padding: 3px 4px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--text); }
+
+  /* ---------- trend radarı ---------- */
+  .tr-row { grid-template-columns: 170px 1fr 34px 58px; cursor: pointer; border-radius: 6px; }
+  .tr-row:hover { background: var(--hover); }
+  .tr-row .hl-track { position: relative; }
+  .tr-row .hl-fill { position: absolute; left: 0; top: 0; }
+  .tr-prev { background: color-mix(in srgb, var(--accent) 25%, transparent); }
+  .tr-now { background: var(--accent); height: 60% !important; top: 20% !important; }
+  .tr-delta { font-size: 11.5px; font-weight: 600; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .tr-delta.up { color: #1f9d55; }
+  .tr-delta.down { color: #d64545; }
+  .chip-btn { cursor: pointer; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit; font-size: 12px; }
+  .chip-btn:hover { border-color: var(--accent); }

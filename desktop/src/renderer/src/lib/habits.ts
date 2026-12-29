@@ -8,7 +8,7 @@ const EVT = "aih:habits";
 
 export interface Day { read: number; seconds: number; cats: Record<string, number>; sources: Record<string, number> }
 export interface Profile { cats: Record<string, number>; sources: Record<string, number>; terms: Record<string, number>; signals: number }
-export interface Habits { days: Record<string, Day>; profile: Profile; since: number }
+export interface Habits { days: Record<string, Day>; profile: Profile; since: number; disliked?: string[] }
 
 const empty = (): Habits => ({ days: {}, profile: { cats: {}, sources: {}, terms: {}, signals: 0 }, since: Date.now() });
 function read(): Habits { try { return { ...empty(), ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return empty(); } }
@@ -32,7 +32,7 @@ export const terms = (t: string) => [...new Set((t.toLowerCase().match(/[a-z0-9]
 function signal(h: Habits, a: Article, w: number) {
   const p = h.profile;
   // Eski sinyaller zamanla zayıflasın (ilgi alanı değişince profil de değişsin)
-  if (p.signals > 0 && p.signals % 25 === 0) for (const m of [p.cats, p.sources, p.terms]) for (const k of Object.keys(m)) { m[k] *= 0.9; if (m[k] < 0.2) delete m[k]; }
+  if (p.signals > 0 && p.signals % 25 === 0) for (const m of [p.cats, p.sources, p.terms]) for (const k of Object.keys(m)) { m[k] *= 0.9; if (Math.abs(m[k]) < 0.2) delete m[k]; }
   p.signals++;
   for (const c of [a.cat, ...(a.cats || [])]) p.cats[c] = (p.cats[c] || 0) + w;
   if (a.source) p.sources[a.source] = (p.sources[a.source] || 0) + w;
@@ -50,6 +50,18 @@ export function recordRead(a: Article) {
   write(h);
 }
 export function recordInterest(a: Article) { const h = read(); signal(h, a, 2); write(h); }
+/** "Bu tür haberlerden daha az": kaynak ve başlık terimlerine negatif sinyal (kategoriye dokunmaz) */
+export function recordDislike(a: Article) {
+  const h = read();
+  const p = h.profile;
+  p.signals++;
+  if (a.source) p.sources[a.source] = (p.sources[a.source] || 0) - 2;
+  for (const t of terms(a.title_orig || a.title)) p.terms[t] = (p.terms[t] || 0) - 2;
+  const dis = (h.disliked ||= []);
+  if (!dis.includes(a.link)) dis.push(a.link);
+  h.disliked = dis.slice(-500);
+  write(h);
+}
 export function addReadingTime(seconds: number) { const h = read(); today(h).seconds += seconds; write(h); }
 export function resetProfile() { const h = read(); h.profile = empty().profile; write(h); }
 
@@ -99,14 +111,15 @@ export function forYou(articles: Article[], h: Habits, readSet: Set<string>, wat
   const maxOf = (m: Record<string, number>) => Math.max(1, ...Object.values(m));
   const mc = maxOf(p.cats), ms = maxOf(p.sources), mt = maxOf(p.terms);
   const now = Date.now() / 1000;
+  const disliked = new Set(h.disliked || []);
   const scored: { a: Article; s: number; why: string }[] = [];
   for (const a of articles) {
-    if (readSet.has(a.link) || now - a.ts > 72 * 3600) continue;
+    if (readSet.has(a.link) || disliked.has(a.link) || now - a.ts > 72 * 3600) continue;
     const cat = Math.max(...[a.cat, ...(a.cats || [])].map((c) => (p.cats[c] || 0) / mc));
     const src = (p.sources[a.source] || 0) / ms;
     let term = 0, topTerm = "", topW = 0;
     for (const t of terms(a.title_orig || a.title)) { const w = (p.terms[t] || 0) / mt; term += w; if (w > topW) { topW = w; topTerm = t; } }
-    term = Math.min(1.5, term);
+    term = Math.max(-2, Math.min(1.5, term));   // negatif: "daha az göster" denen terimler
     const watch = watched.has(a.link) ? 1.2 : 0;
     const fresh = Math.max(0, 1 - (now - a.ts) / (72 * 3600));
     const s = 2 * cat + 1.3 * src + 1.6 * term + watch + 0.8 * fresh;

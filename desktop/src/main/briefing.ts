@@ -16,7 +16,8 @@ export function show(force = false): boolean {
   const now = Math.floor(Date.now() / 1000);
   const since = Math.max(s.lastBriefingAt || 0, now - 24 * 3600);
   const hidden = new Set(s.hiddenCategories || []);
-  const fresh = hubRef.articles.filter((a) => a.createdAt > since && ![a.cat, ...(a.cats || [])].every((c) => hidden.has(c)));
+  const muted = new Set(s.mutedSources || []);
+  const fresh = hubRef.articles.filter((a) => a.createdAt > since && !muted.has(a.sourceId) && ![a.cat, ...(a.cats || [])].every((c) => hidden.has(c)));
   const watch = normalizeWatch(s.watchWords);
   const watched = fresh.filter((a) => matchWatch(a, watch).length);
   if (!force && !fresh.length) { settings.save({ lastBriefing: today(), lastBriefingAt: now }); return false; }

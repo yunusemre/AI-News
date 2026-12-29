@@ -190,7 +190,12 @@ Güncellemek için yeni zip'i aynı klasöre çıkarıp eklentiler sayfasında �
 |---|---|
 | **Esc** | Okuma ekranından listeye dön |
 | **⌘ / Ctrl + tık** | Haberi tarayıcıda aç |
-| **Sağ tık** (kartta) | Paylaş menüsü |
+| **j / k** | Listede aşağı / yukarı (seçili kart vurgulanır) |
+| **o** veya **↩** | Seçili haberi aç · **⇧O** tarayıcıda aç |
+| **s / f / m** | Sonra oku · favori · okundu işaretle ve sonrakine geç |
+| **/** · **?** | Aramaya git · kısayol listesini göster |
+| **Sağ tık** (kartta) | Paylaş menüsü: LinkedIn gönderisi, blog taslağı, kaynağı gizle, “daha az göster” |
+| **🔊 Dinle** (okuma ekranı) | Makaleyi sistemin sesiyle oku; hız ayarlanabilir |
 | **Çift tık** (makalede) | Sözlük / vurgula / not ekle |
 | **⌘ / Ctrl + ↩** | Notu kaydet |
 | **Aa** (okuma ekranı) | Yazı boyutu, yazı tipi, genişlik |

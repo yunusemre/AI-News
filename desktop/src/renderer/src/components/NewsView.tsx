@@ -36,6 +36,13 @@ const NewsView = forwardRef<HTMLDivElement, Props>(function NewsView({ cat, arti
   const progress = useProgressMap();
   const watchOf = useMemo(() => { const m = new Map<string, string[]>(); for (const a of articles) { const w = matchWatch(a, watch); if (w.length) m.set(a.link, w); } return m; }, [articles, watch]);
 
+  // Trend radarından bir terime tıklanınca arama kutusuna yaz
+  useEffect(() => {
+    const f = (e: Event) => setQ(String((e as CustomEvent).detail || ""));
+    window.addEventListener("aih:search", f);
+    return () => window.removeEventListener("aih:search", f);
+  }, []);
+
   // Tam metin arama: okunan makalelerin gövdesi ve notlar (ana süreçte)
   useEffect(() => {
     const needle = q.trim();
@@ -73,12 +80,48 @@ const NewsView = forwardRef<HTMLDivElement, Props>(function NewsView({ cat, arti
     return out;
   }, [list, libView, cat]);
 
+  // ------------------------------------------------------------ Klavye: j/k gezin, o aç, s/f/m, / ara, ? yardım
+  const [sel, setSel] = useState(-1);
+  useEffect(() => { setSel(-1); }, [cat]);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = document.activeElement as HTMLElement | null;
+      if (e.metaKey || e.ctrlKey || e.altKey || el?.tagName === "INPUT" || el?.tagName === "TEXTAREA" || el?.isContentEditable) return;
+      if (document.querySelector(".modal-bg")) return;   // ayarlar / ilgi alanı penceresi açıkken
+      const go = (i: number) => {
+        const n = Math.max(0, Math.min(list.length - 1, i));
+        setSel(n);
+        document.querySelector(`[data-idx="${n}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      };
+      const a = sel >= 0 ? list[sel] : undefined;
+      switch (e.key) {
+        case "j": go(sel + 1); break;
+        case "k": go(sel <= 0 ? 0 : sel - 1); break;
+        case "g": go(0); break;
+        case "G": go(list.length - 1); break;
+        case "o": case "Enter": if (a) onOpen(a.link); else return; break;
+        case "O": if (a) { markRead([a.link]); window.api.openExternal(a.link); } else return; break;
+        case "s": if (a) { lib.toggleLater(a); toast(lib.get(a.link)?.later ? "Sonra oku listesinden çıkarıldı" : "Sonra oku listesine eklendi"); } else return; break;
+        case "f": if (a) { lib.toggleFav(a); toast(lib.get(a.link)?.favorite ? "Favorilerden çıkarıldı" : "Favorilere eklendi"); } else return; break;
+        case "m": if (a) { markRead([a.link]); go(sel + 1); } else return; break;
+        case "/": document.querySelector<HTMLInputElement>("#search")?.focus(); break;
+        case "?": toast("j / k: aşağı / yukarı · o veya ↩: aç · ⇧O: tarayıcıda aç · s: sonra oku · f: favori · m: okundu ve sonraki · g / ⇧G: başa / sona · /: ara · Esc: geri"); break;
+        default: return;
+      }
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [list, sel, onOpen, lib, markRead, toast]);
+  const idxOf = useMemo(() => new Map(list.map((a, i) => [a.link, i])), [list]);
+
   const totalMin = cat === "later" ? list.reduce((s, a) => s + (lib.get(a.link)?.minutes || 0), 0) : 0;
 
   const share = (a: Article, e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
     const d = display(a, lang);
-    window.api.shareMenu({ url: a.link, title: d.title, desc: d.desc, source: a.source, notes: (lib.get(a.link)?.notes || []).map((n) => n.quote || n.text).filter(Boolean) });
+    window.api.shareMenu({ url: a.link, title: d.title, desc: d.desc, source: a.source, notes: (lib.get(a.link)?.notes || []).map((n) => n.quote || n.text).filter(Boolean),
+      cat: a.cat, cats: a.cats, titleOrig: a.title_orig, link: a.link, sourceId: a.sourceId || undefined });
   };
 
   // Dışarıdan link ekle (Sonra oku)
@@ -171,7 +214,8 @@ const NewsView = forwardRef<HTMLDivElement, Props>(function NewsView({ cat, arti
               const ww = watchOf.get(a.link);
               const p = progress[a.link]?.p || 0;
               return (
-                <div key={a.id || a.link} className={`card ${read.has(a.link) ? "read" : "unread"} ${ww ? "watched" : ""}`} onClick={(e) => open(a.link, e)} onContextMenu={(e) => share(a, e)}>
+                <div key={a.id || a.link} data-idx={idxOf.get(a.link)} className={`card ${read.has(a.link) ? "read" : "unread"} ${ww ? "watched" : ""} ${idxOf.get(a.link) === sel ? "sel" : ""}`}
+                     onClick={(e) => { setSel(idxOf.get(a.link) ?? -1); open(a.link, e); }} onContextMenu={(e) => share(a, e)}>
                   <div className="meta">
                     <span className="tag" style={catStyle(shownCat(a))}>{catLabel(shownCat(a))}</span>{a.source}
                     {a.also?.length ? <span className="also-chip" title={`Aynı haberi yazanlar: ${a.also.map((x) => x.source).join(", ")}`}>+{a.also.length} kaynak</span> : null}

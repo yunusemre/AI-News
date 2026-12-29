@@ -1,16 +1,50 @@
 import { forwardRef, useMemo, useState } from "react";
-import type { CategoryDef } from "@shared/types";
+import type { CategoryDef, Meta } from "@shared/types";
 import { lastDays, resetProfile, streaks, useHabits } from "../lib/habits";
 import { catDef } from "../lib/format";
 import { useWords } from "../hooks/useWords";
 
-interface Props { categories: CategoryDef[] }
+interface Props { categories: CategoryDef[]; trends?: Meta["trends"]; onTerm?: (term: string) => void }
 
 const fmtMin = (s: number) => (s < 60 ? `${Math.round(s)} sn` : s < 3600 ? `${Math.round(s / 60)} dk` : `${(s / 3600).toFixed(1).replace(".", ",")} sa`);
 const dayName = (d: Date) => d.toLocaleDateString("tr-TR", { weekday: "short" });
 
 /** Okuma istatistikleri: seri, haftalık okuma, süre, alan ve kaynak dağılımı */
-const StatsView = forwardRef<HTMLDivElement, Props>(function StatsView({ categories }, ref) {
+/** Trend radarı: toplayıcının hesapladığı haftalık terim sayıları */
+function TrendRadar({ trends, onTerm }: { trends: NonNullable<Meta["trends"]>; onTerm?: (t: string) => void }) {
+  const top = trends.items.slice(0, 12);
+  const max = Math.max(1, ...top.map((x) => Math.max(x.n, x.prev)));
+  // En hızlı yükselenler: en az 3 haber, geçen haftaya göre en çok artan
+  const rising = [...trends.items].filter((x) => x.n >= 3 && x.n > x.prev).sort((a, b) => (b.n - b.prev) / Math.max(1, b.prev) - (a.n - a.prev) / Math.max(1, a.prev)).slice(0, 5);
+  const delta = (x: { n: number; prev: number }) => (x.prev === 0 ? <span className="tr-delta up">yeni</span>
+    : x.n === x.prev ? <span className="tr-delta">=</span>
+    : <span className={`tr-delta ${x.n > x.prev ? "up" : "down"}`}>{x.n > x.prev ? "▲" : "▼"} %{Math.round(Math.abs(x.n - x.prev) / x.prev * 100)}</span>);
+  return (
+    <section className="chart-card">
+      <h3>📈 Trend radarı <small>bu hafta en çok konuşulanlar · son 7 gün, geçen haftaya göre</small></h3>
+      {!!rising.length && (
+        <div className="chips" style={{ marginBottom: 12 }}>
+          <span className="muted small" style={{ alignSelf: "center" }}>En hızlı yükselenler:</span>
+          {rising.map((x) => <button key={x.t} className="chip chip-btn" onClick={() => onTerm?.(x.t.split(/[ /(]/)[0])}>🔥 {x.t}</button>)}
+        </div>
+      )}
+      {top.map((x) => (
+        <div key={x.t} className="hbar tr-row" title={`${x.t}: bu hafta ${x.n}, geçen hafta ${x.prev} haber — tıklayınca haberlerde ara`} onClick={() => onTerm?.(x.t.split(/[ /(]/)[0])}>
+          <span className="hl-label">{x.t}</span>
+          <span className="hl-track">
+            <span className="hl-fill tr-prev" style={{ width: `${(x.prev / max) * 100}%` }} />
+            <span className="hl-fill tr-now" style={{ width: `${(x.n / max) * 100}%` }} />
+          </span>
+          <span className="hl-val">{x.n}</span>
+          {delta(x)}
+        </div>
+      ))}
+      <p className="muted small" style={{ marginTop: 8 }}>Koyu çubuk bu hafta, açık çubuk geçen hafta. Tüm kaynakların başlık ve özetlerinden sayılır.</p>
+    </section>
+  );
+}
+
+const StatsView = forwardRef<HTMLDivElement, Props>(function StatsView({ categories, trends, onTerm }, ref) {
   const h = useHabits();
   const { words } = useWords();
   const [range, setRange] = useState<14 | 30>(14);
@@ -61,6 +95,7 @@ const StatsView = forwardRef<HTMLDivElement, Props>(function StatsView({ categor
         </div>
       </header>
       <div className="content" ref={ref}>
+        {!!trends?.items.length && <TrendRadar trends={trends} onTerm={onTerm} />}
         {empty && <div className="empty"><b>Henüz istatistik yok</b>Haber okudukça okuma serin, süren ve ilgi alanların burada görünür.</div>}
         {!empty && (
           <>

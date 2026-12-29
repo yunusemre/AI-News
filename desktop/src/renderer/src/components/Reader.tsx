@@ -11,6 +11,7 @@ import { bilingualHtml, sanitizeArticle, translatableBlocks } from "../lib/sanit
 import { relatedArticles } from "../lib/related";
 import { display } from "../lib/lang";
 import ReadPrefsButton from "./ReadPrefsPopover";
+import ListenButton from "./ListenButton";
 import { LINES, WIDTHS, useReadPrefs } from "../hooks/useReadPrefs";
 import { addReadingTime } from "../lib/habits";
 
@@ -220,6 +221,10 @@ const Reader = forwardRef<HTMLDivElement, Props>(function Reader({ url, article,
           </div>
         )}
         {mode === "reader" && <ReadPrefsButton />}
+        {mode === "reader" && view && bodyReady && (
+          <ListenButton root={() => bodyRef.current} resetKey={`${url}:${lang}:${view.body.length}`} biOnly={view.showBi}
+                        lang={view.showTr || view.showBi || view.a.lang?.startsWith("tr") ? "tr" : "en"} />
+        )}
         <div className="seg" title="Görünüm">
           <button className={mode === "reader" ? "on" : ""} onClick={() => chooseMode("reader")}>Okuma</button>
           <button className={mode === "web" ? "on" : ""} onClick={() => chooseMode("web")}>Web sayfası</button>
@@ -232,7 +237,8 @@ const Reader = forwardRef<HTMLDivElement, Props>(function Reader({ url, article,
           ✎ Notlar{notes.length ? ` (${notes.length})` : ""}
         </button>
         <button className="btn" disabled={!baseItem} title="Paylaş"
-                onClick={() => baseItem && window.api.shareMenu({ url, title: view?.title || baseItem.title, desc: baseItem.desc, source, notes: notes.map((n) => n.quote || n.text).filter(Boolean) })}>⇪ Paylaş</button>
+                onClick={() => baseItem && window.api.shareMenu({ url, title: view?.title || baseItem.title, desc: baseItem.desc, source, notes: notes.map((n) => n.quote || n.text).filter(Boolean),
+                  cat: baseItem.cat, cats: baseItem.cats, titleOrig: baseItem.title_orig, link: url, sourceId: baseItem.sourceId || undefined })}>⇪ Paylaş</button>
         <button className="btn" onClick={() => window.api.openExternal(url)} title="Tarayıcıda aç">↗</button>
       </header>
 

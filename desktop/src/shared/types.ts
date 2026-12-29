@@ -65,6 +65,8 @@ export interface Digest {
 export interface Meta {
   updated?: number;
   lastRun?: { ts: number; added: number; skipped: number; sources: number; errors?: Record<string, string> };
+  /** Trend radarı: takip edilen terimlerin son 7 gün (n) ve önceki 7 gün (prev) haber sayısı */
+  trends?: { updated: number; items: { t: string; n: number; prev: number }[] };
 }
 
 export type ConnectionState = "connecting" | "online" | "offline";
@@ -139,6 +141,11 @@ export interface SharePayload {
   desc?: string;
   source?: string;
   notes?: string[];     // kullanıcının notları (özetle kopyalarken eklenir)
+  cat?: string;         // paylaşım taslağındaki etiketler için
+  cats?: string[];
+  titleOrig?: string;
+  link?: string;        // menüden "kaynağı gizle / daha az göster" için haberin bağlantısı
+  sourceId?: string;
 }
 
 export interface SearchHit {
@@ -164,6 +171,7 @@ export interface Settings {
   briefing: boolean;          // sabah brifingi bildirimi
   briefingTime: string;       // "08:30"
   usageStats: boolean | null; // anonim kullanım sayacı (null: henüz sorulmadı)
+  mutedSources: string[];     // gizlenen kaynakların kimlikleri (listede, bildirimde, brifingde görünmez)
 }
 
 /** preload'ın window.api olarak açtığı arayüz */
@@ -210,4 +218,7 @@ export type Command =
   | { type: "go-back" }
   | { type: "open-article"; id: string }
   | { type: "open-settings" }
-  | { type: "open-foryou" };
+  | { type: "open-foryou" }
+  | { type: "toast"; text: string }
+  | { type: "settings-changed" }
+  | { type: "less-like"; link: string };

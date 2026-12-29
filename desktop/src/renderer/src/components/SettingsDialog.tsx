@@ -64,6 +64,16 @@ export default function SettingsDialog({ onClose }: { onClose: () => void }) {
           </label>
         </div>
 
+        <div className="row col">
+          <b>Gizlenen kaynaklar</b>
+          <small>Bir haberin sağ tık menüsünden “… kaynağını gizle” dediğin kaynaklar listede, bildirimlerde ve brifingde görünmez.</small>
+          <div className="chips" style={{ marginTop: 6 }}>
+            {s.mutedSources.length
+              ? s.mutedSources.map((m) => <span key={m} className="chip">{m}<button title="Yeniden göster" onClick={() => update({ mutedSources: s.mutedSources.filter((x) => x !== m) })}>×</button></span>)
+              : <span className="muted small">Gizlenen kaynak yok.</span>}
+          </div>
+        </div>
+
         <label className="row">
           <input type="checkbox" checked={s.notifications} onChange={(e) => update({ notifications: e.target.checked })} />
           <div><b>Yeni haber bildirimleri</b><small>Uygulama açıkken (pencere kapalı olsa da) yeni haberler bildirilir.</small></div>

@@ -403,5 +403,25 @@ const ATOM = `<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><ti
     assert.strictEqual(summarizeUsage(null, now).mau, 0);
   });
 
+  await test("trend radarı: bu hafta / geçen hafta sayımı, her haberde bir kez", async () => {
+    const { computeTrends } = require("../lib/trends");
+    const d = 86400;
+    const arts = {
+      a: { ts: NOW - 1 * d, title_orig: "Anthropic releases Claude agent SDK", desc_orig: "Claude agents can now use MCP servers" },
+      b: { ts: NOW - 2 * d, title_orig: "OpenAI and Anthropic sign deal", desc_orig: "" },
+      c: { ts: NOW - 9 * d, title_orig: "Anthropic raises funding", desc_orig: "" },
+      e: { ts: NOW - 20 * d, title_orig: "Anthropic old news", desc_orig: "" },
+      f: { ts: NOW - 3 * d, title_orig: "React Native 0.80 and Expo SDK 55", desc_orig: "" },
+      g: { ts: NOW - 4 * d, title_orig: "Claude Code gets plugins", desc_orig: "" },
+    };
+    const r = computeTrends(arts, NOW);
+    const get = (t) => r.items.find((x) => x.t === t);
+    assert.deepStrictEqual({ n: get("Anthropic").n, prev: get("Anthropic").prev }, { n: 2, prev: 1 });
+    assert.strictEqual(get("Claude").n, 2);                 // "a"da iki kez geçse de bir sayılır
+    assert.strictEqual(get("React"), undefined);           // "React Native" React sayılmaz (ve 2'den az)
+    assert.strictEqual(r.items[0].t, "Anthropic");
+    assert.strictEqual(r.updated, NOW);
+  });
+
   console.log(`\n${passed} test geçti${process.exitCode ? ", bazıları BAŞARISIZ" : ""}`);
 })();
